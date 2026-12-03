@@ -37,6 +37,6 @@ jobs:
             - name: Build and push Docker images
               uses: docker/build-push-action@v7.4.0
               with:
-                context: ./frontend/Dockerfile
+                context: ./frontend
                 push: true
                 tags: ${{ vars.DOCKERHUB_USERNAME }}/devboard-fe-master:latest
