@@ -1,0 +1,21 @@
+name: docker scan
+
+on:
+  workflow_call: 
+
+jobs:
+  docker-file-linting-and-scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        folders: ["backend","frontend"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: ${{ matrix.folders }} Docker file linting
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+         dockerfile: ${{ matrix.folders }}/Dockerfile
+
+    
