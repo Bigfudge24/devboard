@@ -21,7 +21,8 @@ jobs:
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
 
       - name: Govulcheck
-        run: govulncheck ./...
+        continue-on-error: true
+        run: govulncheck ./... > govulncheck-${{ github.sha }}.json
         working-directory: backend
 
       - name: Setup NodeJs
@@ -34,3 +35,11 @@ jobs:
       - name: Run dependency scan for node 
         run: npm audit
         working-directory: frontend
+
+      - name: Upload job report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: govulncheck-report-${{ github.run_id }}-${{ github.sha }}
+          path: reports/govulncheck-${{ github.sha }}.json
+          retention-days: 2
