@@ -14,15 +14,17 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version: '1.22'
-          go-version-file: 'go.mod'
-          cache-dependency-path: go.sum
+          go-version-file: 'backend/go.mod'
+          cache-dependency-path: 'backend/go.sum'
       
-      - name: Installing Govulcheck
+      - name: Installing Govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
 
-      - name: Govulcheck
+      - name: Govulncheck
         continue-on-error: true
-        run: govulncheck ./... > govulncheck-${{ github.sha }}.json
+        run: |
+          mkdir -p ../reports
+          govulncheck -format json ./... > ../reports/govulncheck-${{ github.sha }}.json
         working-directory: backend
 
       - name: Setup NodeJs
