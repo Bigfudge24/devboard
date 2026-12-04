@@ -1,0 +1,11 @@
+name: devsecops-ci-pipeline
+
+on:
+  push: 
+    branches:
+      - master
+
+
+jobs:
+  code-quality:
+    uses: ./.github/workflows/code-quality.yaml
