@@ -1,16 +1,18 @@
-# Stage 1 — build the app into static files
-FROM node:20-alpine AS build
+# syntax=docker/dockerfile:1
+
+# Build static assets with the DHI Node.js development image.
+FROM dhi.io/node:22-alpine3.23-dev AS build
 WORKDIR /app
+
 COPY package*.json ./
 RUN npm ci
+
 COPY . .
 RUN npm run build
 
-# Stage 2 — small image that only serves the build (no nginx)
-FROM node:20-alpine
-WORKDIR /app
-RUN npm install -g vite@5 && npm cache clean --force
-COPY --from=build /app/dist ./dist
-COPY vite.preview.config.js ./vite.config.js
+# Serve only the generated static files from a minimal DHI NGINX runtime.
+FROM dhi.io/nginx:1.30.8-alpine3.23
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/ /usr/share/nginx/html/
+
 EXPOSE 4173
-CMD ["vite", "preview", "--host", "0.0.0.0", "--port", "4173"]
